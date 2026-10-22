@@ -33,7 +33,21 @@ func initSettings() {
 		utils.Log.Fatalf("failed get settings: %+v", err)
 	}
 	settingMap := map[string]*model.SettingItem{}
+	obsoleteDanmakuSettings := map[string]bool{
+		"danmaku_auto_match":      true,
+		"danmaku_ddp_proxy_url":   true,
+		"danmaku_ddp_proxy_token": true,
+		"danmaku_ai_base_url":     true,
+		"danmaku_ai_api_key":      true,
+		"danmaku_ai_model":        true,
+	}
 	for _, v := range settings {
+		if obsoleteDanmakuSettings[v.Key] {
+			if err := db.DeleteSettingItemByKey(v.Key); err != nil {
+				utils.Log.Errorf("failed delete obsolete danmaku setting: %+v", err)
+			}
+			continue
+		}
 		if v.Key == "" {
 			err := db.DeleteSettingItemByKey(v.Key)
 			if err != nil {
