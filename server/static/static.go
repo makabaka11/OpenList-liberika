@@ -180,6 +180,14 @@ func Static(r *gin.RouterGroup, noRoute func(handlers ...gin.HandlerFunc)) {
 	siteConfig := getSiteConfig()
 	initStatic()
 	initIndex(siteConfig)
+	// Keep the Liberika runtime available from the embedded executable even when
+	// the site's general static assets are redirected to an external CDN.
+	const liberikaRuntime = "liberika-v0.1.8-openlist5-d55f06b3"
+	liberikaFiles, err := fs.Sub(public.Public, "dist/static/"+liberikaRuntime)
+	if err != nil {
+		utils.Log.Fatalf("failed to read embedded liberika runtime: %v", err)
+	}
+	r.StaticFS("/liberika-local/"+liberikaRuntime, http.FS(liberikaFiles))
 	folders := []string{"assets", "images", "streamer", "static"}
 
 	if conf.Conf.Cdn == "" {
